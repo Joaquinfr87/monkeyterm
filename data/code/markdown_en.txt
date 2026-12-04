@@ -1,0 +1,245 @@
+# Monkey Notes
+
+A tiny app for **fast** notes in the terminal.
+
+## Features
+
+- Create notes with one keystroke
+- Search by title or tag
+- Export to `markdown`
+- Sync across devices
+
+## Install
+
+```bash
+cargo install monkey-notes
+```
+
+Read the [full guide](https://example.com/docs).
+
+## First note
+
+1. Open the app.
+2. Press `n`.
+3. Type a title.
+4. Press `Ctrl+S`.
+
+## Shortcuts
+
+| Key | Action |
+| --- | --- |
+| `n` | New note |
+| `/` | Search |
+| `d` | Delete |
+| `q` | Quit |
+
+## Tips
+
+- Keep titles short.
+- Add tags for context.
+- Back up your notes.
+
+> Small tools, fast habits.
+
+---
+
+# Changelog
+
+## 0.3.0
+
+- Added dark mode
+- Fixed the `save` command
+- Improved **startup** speed
+- Added export to HTML
+
+## 0.2.1
+
+- Patched a crash on empty files
+- Updated the Spanish translation
+- Improved error messages
+
+## 0.2.0
+
+- Added tags and filters
+- Added search by title
+- Added a command palette
+
+## 0.1.0
+
+- First public release
+- Basic note editing
+- Local storage only
+
+***
+
+## Upgrade notes
+
+1. Back up your notes.
+2. Install the new version.
+3. Run `monkey-notes --migrate`.
+4. Check the logs.
+
+> Read the full changelog online.
+
+---
+
+# First steps
+
+1. Open the app.
+2. Press `n` to create a note.
+3. Write a title and press Enter.
+4. Save with `Ctrl+S`.
+
+## Example
+
+```text
+Title: Shopping
+Milk, eggs, bread
+```
+
+> Tip: use short titles.
+
+## Organize
+
+- Use tags for projects.
+- Group notes by topic.
+- Archive old notes.
+
+## Search
+
+Type `/` and enter a word.
+
+Results update as you type.
+
+## Export
+
+Run `monkey-notes export`.
+
+Choose `md`, `html`, or `json`.
+
+## Troubleshooting
+
+- Check the config file.
+- Run `--doctor`.
+- Read the logs.
+
+> Ask for help in the chat.
+
+---
+
+# Release checklist
+
+## Before release
+
+- [x] Run the tests
+- [x] Update the version
+- [ ] Write release notes
+- [ ] Tag the commit
+- [ ] Build the binaries
+- [ ] Check the docs
+
+## Verification
+
+```bash
+cargo test
+cargo build --release
+```
+
+## Docs
+
+- [README](https://example.com)
+- [API](https://example.com/api)
+- [Changelog](https://example.com/log)
+
+Nested list:
+
+  - Install
+  - Configure
+  - Upgrade
+
+## After release
+
+- [ ] Announce the release
+- [ ] Watch the logs
+- [ ] Reply to issues
+- [ ] Plan the next sprint
+
+> Ship small, ship often.
+
+---
+
+# Team table
+
+| Name | Role |
+| --- | --- |
+| Ada | **Lead** |
+| Luis | `Backend` |
+| Mei | Design |
+| Omar | QA |
+
+## Owners
+
+| Area | Owner |
+| --- | --- |
+| API | Luis |
+| UI | Mei |
+| Tests | Omar |
+
+## Notes
+
+Use `|` to separate columns.
+
+Keep rows short and clear.
+
+Align the pipes for readability.
+
+## Rules
+
+- One owner per area.
+- Update the table weekly.
+- Ask before reassigning.
+
+> Clear owners move faster.
+
+---
+
+# API reference
+
+## `create_note`
+
+Creates a new note.
+
+```json
+{"title": "Ideas", "tags": ["work"]}
+```
+
+Returns the note `id`.
+
+## `get_note`
+
+Reads a note by `id`.
+
+```json
+{"id": "n_42", "title": "Ideas"}
+```
+
+## `list_notes`
+
+Lists notes with filters.
+
+| Param | Type |
+| --- | --- |
+| `tag` | string |
+| `limit` | number |
+
+## Errors
+
+Errors return a JSON object.
+
+```json
+{"error": "not_found"}
+```
+
+See [errors](https://example.com/errors).
+
+> Log every failed request.

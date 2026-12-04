@@ -1,4 +1,5 @@
 mod app;
+mod bigtext;
 mod config;
 mod persist;
 mod theme;
@@ -41,10 +42,31 @@ fn main() -> io::Result<()> {
 }
 
 fn run_app(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>) -> io::Result<()> {
-    let mut app = App::new();
+    let big_text = bigtext::detect(terminal.backend_mut());
+    terminal.clear()?;
+    let mut app = App::new(big_text);
+    let mut drawn_screen = app.screen;
+    let mut last_big: Option<bigtext::BigRender> = None;
 
     loop {
-        terminal.draw(|f| ui::draw(f, &app))?;
+        // Leaving a screen that used scaled text requires a full repaint:
+        // ratatui skipped those cells and cannot clean them itself.
+        if app.screen != drawn_screen {
+            terminal.clear()?;
+            last_big = None;
+        }
+
+        let mut big = None;
+        terminal.draw(|f| {
+            big = ui::draw(f, &app);
+        })?;
+        if big != last_big {
+            if let Some(render) = &big {
+                bigtext::paint(terminal.backend_mut(), render, &app.theme)?;
+            }
+            last_big = big;
+        }
+        drawn_screen = app.screen;
 
         if app.screen == Screen::Typing {
             if let Some(test) = &mut app.test {
@@ -62,10 +84,18 @@ fn run_app(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>) -> io::Result<
         };
 
         if event::poll(timeout)? {
-            if let Event::Key(key) = event::read()? {
-                if handle_input(&mut app, key) {
-                    break;
+            match event::read()? {
+                Event::Key(key) => {
+                    if handle_input(&mut app, key) {
+                        break;
+                    }
                 }
+                Event::Resize(_, _) => {
+                    // Drop scaled glyphs that may fall outside the new layout.
+                    terminal.clear()?;
+                    last_big = None;
+                }
+                _ => {}
             }
         }
     }

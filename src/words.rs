@@ -89,7 +89,7 @@ fn fetch_remote_language(name: &str) -> Option<String> {
 
 pub fn all_language_names() -> Vec<&'static str> {
     let mut names: Vec<&str> = LANGUAGE_NAMES.to_vec();
-    names.extend_from_slice(CODE_LANGUAGE_NAMES);
+    names.extend_from_slice(code_language_names());
     names
 }
 
@@ -99,10 +99,6 @@ pub fn code_language_names() -> &'static [&'static str] {
 
 pub fn is_code_language(name: &str) -> bool {
     name.starts_with("code ")
-}
-
-pub fn is_remote_language(name: &str) -> bool {
-    REMOTE_LANGUAGE_NAMES.contains(&name)
 }
 
 fn get_word_list_owned(language: &str) -> Vec<String> {
@@ -236,6 +232,15 @@ fn capitalize(s: &str) -> String {
     }
 }
 
+fn parse_code_snippet(snippet: &str, preserve_blank: bool) -> Vec<String> {
+    let snippet = snippet.trim_matches('\n');
+    snippet
+        .lines()
+        .filter(|line| preserve_blank || !line.trim().is_empty())
+        .map(|line| line.to_string())
+        .collect()
+}
+
 pub fn get_code_snippet(language: &str) -> Vec<String> {
     let data = match code_map().get(language) {
         Some(d) => *d,
@@ -246,11 +251,7 @@ pub fn get_code_snippet(language: &str) -> Vec<String> {
     let mut rng = rand::thread_rng();
     let snippet = snippets.choose(&mut rng).unwrap_or(&"// error");
 
-    snippet
-        .lines()
-        .map(|l| l.to_string())
-        .filter(|l| !l.trim().is_empty())
-        .collect()
+    parse_code_snippet(snippet, language.starts_with("code markdown"))
 }
 
 pub fn get_random_quote() -> (String, String) {
@@ -330,6 +331,29 @@ mod tests {
         assert!(names.len() > 100);
         assert!(names.contains(&"english"));
         assert!(names.contains(&"code rust"));
+    }
+
+    #[test]
+    fn test_parse_code_snippet_blank_lines() {
+        let snippet = "a\n\nb\n";
+        assert_eq!(parse_code_snippet(snippet, true), vec!["a", "", "b"]);
+        assert_eq!(parse_code_snippet(snippet, false), vec!["a", "b"]);
+    }
+
+    #[test]
+    fn test_markdown_snippets_load() {
+        for lang in ["code markdown_en", "code markdown_es"] {
+            let data = code_map().get(lang).expect("markdown language missing");
+            let snippets: Vec<&str> = data.split("\n---\n").collect();
+            assert!(snippets.len() >= 3);
+            for snippet in snippets {
+                assert!(snippet.contains("# "), "{} snippet has no heading", lang);
+                assert!(snippet.contains("\n\n"), "{} snippet has no blank line", lang);
+                assert!(!snippet.lines().any(|line| line == "---"));
+            }
+            let lines = get_code_snippet(lang);
+            assert!(lines.iter().any(|line| line.is_empty()));
+        }
     }
 
     #[test]

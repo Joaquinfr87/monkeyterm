@@ -16,9 +16,11 @@ pub enum MenuRow {
     Mode,
     SubMode,
     Language,
+    Markdown,
     Theme,
     Punctuation,
     Numbers,
+    TextSize,
 }
 
 impl MenuRow {
@@ -27,9 +29,11 @@ impl MenuRow {
             MenuRow::Mode,
             MenuRow::SubMode,
             MenuRow::Language,
+            MenuRow::Markdown,
             MenuRow::Theme,
             MenuRow::Punctuation,
             MenuRow::Numbers,
+            MenuRow::TextSize,
         ]
     }
 
@@ -38,9 +42,11 @@ impl MenuRow {
             MenuRow::Mode => 0,
             MenuRow::SubMode => 1,
             MenuRow::Language => 2,
-            MenuRow::Theme => 3,
-            MenuRow::Punctuation => 4,
-            MenuRow::Numbers => 5,
+            MenuRow::Markdown => 3,
+            MenuRow::Theme => 4,
+            MenuRow::Punctuation => 5,
+            MenuRow::Numbers => 6,
+            MenuRow::TextSize => 7,
         }
     }
 
@@ -49,9 +55,11 @@ impl MenuRow {
             0 => MenuRow::Mode,
             1 => MenuRow::SubMode,
             2 => MenuRow::Language,
-            3 => MenuRow::Theme,
-            4 => MenuRow::Punctuation,
-            5 => MenuRow::Numbers,
+            3 => MenuRow::Markdown,
+            4 => MenuRow::Theme,
+            5 => MenuRow::Punctuation,
+            6 => MenuRow::Numbers,
+            7 => MenuRow::TextSize,
             _ => MenuRow::Mode,
         }
     }
@@ -64,12 +72,14 @@ pub struct App {
     pub theme: Theme,
     pub theme_catalog: ThemeCatalog,
     pub should_quit: bool,
+    pub big_text: bool,
 
     // Menu state
     pub menu_row: MenuRow,
     pub menu_col: usize,
     pub language_names: Vec<&'static str>,
     pub language_index: usize,
+    pub markdown_return_language: String,
     pub theme_index: usize,
 
     // Search mode
@@ -81,7 +91,7 @@ pub struct App {
 }
 
 impl App {
-    pub fn new() -> Self {
+    pub fn new(big_text: bool) -> Self {
         let catalog = ThemeCatalog::load();
         let saved = PersistentConfig::load();
 
@@ -104,12 +114,20 @@ impl App {
         if let Some(n) = saved.numbers {
             config.numbers = n;
         }
+        if let Some(scale) = saved.text_scale {
+            config.text_scale = TextScale::from_value(scale).unwrap_or(TextScale::Two);
+        }
 
         let language_names = words::all_language_names();
         let language_index = language_names
             .iter()
             .position(|n| *n == config.language.as_str())
             .unwrap_or(0);
+        let markdown_return_language = if config.language.starts_with("code markdown_") {
+            "english".to_string()
+        } else {
+            config.language.clone()
+        };
 
         Self {
             screen: Screen::Menu,
@@ -118,10 +136,12 @@ impl App {
             theme,
             theme_catalog: catalog,
             should_quit: false,
+            big_text,
             menu_row: MenuRow::Mode,
             menu_col: 0,
             language_names,
             language_index,
+            markdown_return_language,
             theme_index,
             search_active: false,
             search_query: String::new(),
@@ -140,6 +160,7 @@ impl App {
             word_count: Some(self.config.word_count.count()),
             punctuation: Some(self.config.punctuation),
             numbers: Some(self.config.numbers),
+            text_scale: Some(self.config.text_scale.value()),
         };
         config.save();
     }
@@ -332,9 +353,11 @@ impl App {
                 _ => 0,
             },
             MenuRow::Language => self.language_names.len(),
+            MenuRow::Markdown => 3,
             MenuRow::Theme => self.theme_catalog.count(),
             MenuRow::Punctuation => 2,
             MenuRow::Numbers => 2,
+            MenuRow::TextSize => TextScale::all().len(),
         }
     }
 
@@ -356,6 +379,7 @@ impl App {
                 _ => 0,
             },
             MenuRow::Language => self.language_index,
+            MenuRow::Markdown => self.markdown_selection(),
             MenuRow::Theme => self.theme_index,
             MenuRow::Punctuation => {
                 if self.config.punctuation { 0 } else { 1 }
@@ -363,6 +387,10 @@ impl App {
             MenuRow::Numbers => {
                 if self.config.numbers { 0 } else { 1 }
             }
+            MenuRow::TextSize => TextScale::all()
+                .iter()
+                .position(|s| *s == self.config.text_scale)
+                .unwrap_or(0),
         };
     }
 
@@ -390,7 +418,21 @@ impl App {
                 if let Some(name) = self.language_names.get(self.menu_col) {
                     self.config.language = name.to_string();
                     self.language_index = self.menu_col;
+                    if !name.starts_with("code markdown_") {
+                        self.markdown_return_language = name.to_string();
+                    }
                 }
+            }
+            MenuRow::Markdown => {
+                let target = match self.menu_col {
+                    1 => "code markdown_en".to_string(),
+                    2 => "code markdown_es".to_string(),
+                    _ => self.markdown_return_language.clone(),
+                };
+                if self.menu_col > 0 && !self.config.language.starts_with("code markdown_") {
+                    self.markdown_return_language = self.config.language.clone();
+                }
+                self.set_language(&target);
             }
             MenuRow::Theme => {
                 if let Some(name) = self.theme_catalog.names().get(self.menu_col) {
@@ -404,7 +446,27 @@ impl App {
             MenuRow::Numbers => {
                 self.config.numbers = self.menu_col == 0;
             }
+            MenuRow::TextSize => {
+                if let Some(scale) = TextScale::all().get(self.menu_col) {
+                    self.config.text_scale = *scale;
+                }
+            }
         }
         self.save_config();
+    }
+
+    pub fn markdown_selection(&self) -> usize {
+        match self.config.language.as_str() {
+            "code markdown_en" => 1,
+            "code markdown_es" => 2,
+            _ => 0,
+        }
+    }
+
+    fn set_language(&mut self, name: &str) {
+        if let Some(idx) = self.language_names.iter().position(|n| *n == name) {
+            self.config.language = name.to_string();
+            self.language_index = idx;
+        }
     }
 }

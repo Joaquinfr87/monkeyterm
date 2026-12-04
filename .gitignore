@@ -6,6 +6,7 @@
 !Cargo.toml
 !Cargo.lock
 !README.md
+!AGENTS.md
 !build.rs
 
 # Allow source

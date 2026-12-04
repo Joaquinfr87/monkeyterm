@@ -97,6 +97,47 @@ impl WordCount {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TextScale {
+    One,
+    Two,
+    Three,
+    Four,
+}
+
+impl TextScale {
+    pub fn value(&self) -> u16 {
+        match self {
+            TextScale::One => 1,
+            TextScale::Two => 2,
+            TextScale::Three => 3,
+            TextScale::Four => 4,
+        }
+    }
+
+    pub fn label(&self) -> &str {
+        match self {
+            TextScale::One => "1x",
+            TextScale::Two => "2x",
+            TextScale::Three => "3x",
+            TextScale::Four => "4x",
+        }
+    }
+
+    pub fn all() -> &'static [TextScale] {
+        &[
+            TextScale::One,
+            TextScale::Two,
+            TextScale::Three,
+            TextScale::Four,
+        ]
+    }
+
+    pub fn from_value(value: u16) -> Option<Self> {
+        Self::all().iter().copied().find(|s| s.value() == value)
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TestConfig {
     pub mode: TestMode,
@@ -105,6 +146,7 @@ pub struct TestConfig {
     pub language: String,
     pub punctuation: bool,
     pub numbers: bool,
+    pub text_scale: TextScale,
 }
 
 impl Default for TestConfig {
@@ -116,6 +158,7 @@ impl Default for TestConfig {
             language: "english".to_string(),
             punctuation: false,
             numbers: false,
+            text_scale: TextScale::Two,
         }
     }
 }

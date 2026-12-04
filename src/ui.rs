@@ -7,18 +7,22 @@ use ratatui::{
 };
 
 use crate::app::{App, MenuRow, Screen};
+use crate::bigtext::{self, BigRender};
 use crate::config::*;
 use crate::theme::Theme;
 use crate::typing::CharState;
 
-pub fn draw(f: &mut Frame, app: &App) {
+pub fn draw(f: &mut Frame, app: &App) -> Option<BigRender> {
     let size = f.area();
 
     let bg_block = Block::default().style(Style::default().bg(app.theme.bg));
     f.render_widget(bg_block, size);
 
     match app.screen {
-        Screen::Menu => draw_menu(f, app, size),
+        Screen::Menu => {
+            draw_menu(f, app, size);
+            None
+        }
         Screen::Typing => draw_typing(f, app, size),
         Screen::Results => draw_results(f, app, size),
     }
@@ -39,15 +43,17 @@ fn draw_menu(f: &mut Frame, app: &App, area: Rect) {
             Constraint::Length(3),  // 2: mode
             Constraint::Length(3),  // 3: sub mode
             Constraint::Length(3),  // 4: language
-            Constraint::Length(3),  // 5: theme
-            Constraint::Length(3),  // 6: punctuation
-            Constraint::Length(3),  // 7: numbers
-            Constraint::Length(2),  // 8: spacer
-            Constraint::Length(3),  // 9: hints
-            Constraint::Min(0),    // 10: fill
+            Constraint::Length(3),  // 5: markdown
+            Constraint::Length(3),  // 6: theme
+            Constraint::Length(3),  // 7: punctuation
+            Constraint::Length(3),  // 8: numbers
+            Constraint::Length(3),  // 9: text size
+            Constraint::Length(2),  // 10: spacer
+            Constraint::Length(3),  // 11: hints
+            Constraint::Min(0),    // 12: fill
         ])
         .horizontal_margin(4)
-        .split(center_vertical(area, 31));
+        .split(center_vertical(area, 37));
 
     // Title
     let title = Paragraph::new(Line::from(vec![
@@ -101,14 +107,22 @@ fn draw_menu(f: &mut Frame, app: &App, area: Rect) {
     let lang_labels: Vec<String> = app.language_names.iter().map(|l| l.to_string()).collect();
     draw_menu_row(f, theme, chunks[4], "language", &lang_labels, app.language_index, app.menu_row == MenuRow::Language);
 
+    // Markdown shortcut row
+    draw_menu_row(
+        f, theme, chunks[5], "markdown",
+        &["off".to_string(), "english".to_string(), "spanish".to_string()],
+        app.markdown_selection(),
+        app.menu_row == MenuRow::Markdown,
+    );
+
     // Theme row
     let theme_names: Vec<String> = app.theme_catalog.names().to_vec();
     let theme_idx = app.theme_index;
-    draw_menu_row(f, theme, chunks[5], "theme", &theme_names, theme_idx, app.menu_row == MenuRow::Theme);
+    draw_menu_row(f, theme, chunks[6], "theme", &theme_names, theme_idx, app.menu_row == MenuRow::Theme);
 
     // Punctuation
     draw_menu_row(
-        f, theme, chunks[6], "punctuation",
+        f, theme, chunks[7], "punctuation",
         &["on".to_string(), "off".to_string()],
         if app.config.punctuation { 0 } else { 1 },
         app.menu_row == MenuRow::Punctuation,
@@ -116,10 +130,18 @@ fn draw_menu(f: &mut Frame, app: &App, area: Rect) {
 
     // Numbers
     draw_menu_row(
-        f, theme, chunks[7], "numbers",
+        f, theme, chunks[8], "numbers",
         &["on".to_string(), "off".to_string()],
         if app.config.numbers { 0 } else { 1 },
         app.menu_row == MenuRow::Numbers,
+    );
+
+    // Text size
+    draw_menu_row(
+        f, theme, chunks[9], "text size",
+        &TextScale::all().iter().map(|s| s.label().to_string()).collect::<Vec<_>>(),
+        TextScale::all().iter().position(|s| *s == app.config.text_scale).unwrap_or(1),
+        app.menu_row == MenuRow::TextSize,
     );
 
     // Hints
@@ -135,8 +157,11 @@ fn draw_menu(f: &mut Frame, app: &App, area: Rect) {
         hint_spans.push(Span::styled("/", Style::default().fg(theme.main_color).add_modifier(Modifier::BOLD)));
         hint_spans.push(Span::styled(" search", Style::default().fg(theme.sub)));
     }
+    if app.menu_row == MenuRow::TextSize && !app.big_text {
+        hint_spans.push(Span::styled("  kitty only", Style::default().fg(theme.incorrect)));
+    }
     let hint = Paragraph::new(Line::from(hint_spans)).alignment(Alignment::Center);
-    f.render_widget(hint, chunks[9]);
+    f.render_widget(hint, chunks[11]);
 
     // Search overlay
     if app.search_active {
@@ -289,10 +314,10 @@ fn draw_menu_row(
 // Typing Screen
 // ─────────────────────────────────────────────────────
 
-fn draw_typing(f: &mut Frame, app: &App, area: Rect) {
+fn draw_typing(f: &mut Frame, app: &App, area: Rect) -> Option<BigRender> {
     let theme = &app.theme;
     if app.test.is_none() {
-        return;
+        return None;
     }
 
     let chunks = Layout::default()
@@ -310,14 +335,39 @@ fn draw_typing(f: &mut Frame, app: &App, area: Rect) {
 
     draw_stats_bar(f, app, chunks[0]);
 
-    let test = app.test.as_ref().unwrap();
-    if test.code_mode {
-        draw_code_text(f, app, chunks[2]);
-    } else {
-        draw_word_text(f, app, chunks[2]);
-    }
+    let code_mode = app.test.as_ref().unwrap().code_mode;
+    let scale = app.config.text_scale.value();
+    let big = if app.big_text && scale > 1 {
+        let render = {
+            let test = app.test.as_ref().unwrap();
+            if code_mode {
+                bigtext::layout_code(test, chunks[2], theme, scale)
+            } else {
+                bigtext::layout_words(test, chunks[2], theme, scale)
+            }
+        };
 
-    let enter_hint = if test.code_mode { "enter" } else { "" };
+        if let Some(render) = render {
+            bigtext::mark_skip(f.buffer_mut(), render.area);
+            Some(render)
+        } else {
+            if code_mode {
+                draw_code_text(f, app, chunks[2]);
+            } else {
+                draw_word_text(f, app, chunks[2]);
+            }
+            None
+        }
+    } else {
+        if code_mode {
+            draw_code_text(f, app, chunks[2]);
+        } else {
+            draw_word_text(f, app, chunks[2]);
+        }
+        None
+    };
+
+    let enter_hint = if code_mode { "enter" } else { "" };
     let mut hint_spans = vec![
         Span::styled("tab", Style::default().fg(theme.main_color).add_modifier(Modifier::BOLD)),
         Span::styled(" restart  ", Style::default().fg(theme.sub)),
@@ -331,6 +381,8 @@ fn draw_typing(f: &mut Frame, app: &App, area: Rect) {
     }
     let hints = Paragraph::new(Line::from(hint_spans)).alignment(Alignment::Center);
     f.render_widget(hints, chunks[4]);
+
+    big
 }
 
 fn draw_stats_bar(f: &mut Frame, app: &App, area: Rect) {
@@ -514,10 +566,12 @@ fn draw_code_text(f: &mut Frame, app: &App, area: Rect) {
     }
 
     let visible_height = area.height as usize;
-    let scroll_offset = if cursor_line as usize >= visible_height {
-        cursor_line as usize - visible_height + 1
+    let scroll_offset = if visible_height >= 2 {
+        (cursor_line as usize)
+            .saturating_sub(visible_height - 2)
+            .min(lines.len().saturating_sub(visible_height))
     } else {
-        0
+        cursor_line as usize
     };
 
     let visible_lines: Vec<Line> = lines.into_iter().skip(scroll_offset).take(visible_height).collect();
@@ -622,10 +676,10 @@ fn draw_cursor(
 // Results Screen
 // ─────────────────────────────────────────────────────
 
-fn draw_results(f: &mut Frame, app: &App, area: Rect) {
+fn draw_results(f: &mut Frame, app: &App, area: Rect) -> Option<BigRender> {
     let theme = &app.theme;
     if app.test.is_none() {
-        return;
+        return None;
     }
 
     let chunks = Layout::default()
@@ -644,7 +698,7 @@ fn draw_results(f: &mut Frame, app: &App, area: Rect) {
         .vertical_margin(1)
         .split(area);
 
-    draw_main_stats(f, app, chunks[1]);
+    let big = draw_main_stats(f, app, chunks[1]);
     draw_wpm_graph(f, app, chunks[3]);
     draw_char_stats(f, app, chunks[5]);
 
@@ -656,9 +710,11 @@ fn draw_results(f: &mut Frame, app: &App, area: Rect) {
     ]))
     .alignment(Alignment::Center);
     f.render_widget(hints, chunks[7]);
+
+    big
 }
 
-fn draw_main_stats(f: &mut Frame, app: &App, area: Rect) {
+fn draw_main_stats(f: &mut Frame, app: &App, area: Rect) -> Option<BigRender> {
     let theme = &app.theme;
     let test = app.test.as_ref().unwrap();
 
@@ -677,21 +733,61 @@ fn draw_main_stats(f: &mut Frame, app: &App, area: Rect) {
     let acc = test.calculate_accuracy();
     let consistency = test.calculate_consistency();
 
-    let stats = [
-        ("wpm", format!("{:.0}", wpm)),
-        ("raw", format!("{:.0}", raw)),
-        ("accuracy", format!("{:.1}%", acc)),
-        ("consistency", format!("{:.0}%", consistency)),
+    let labels = ["wpm", "raw", "accuracy", "consistency"];
+    let values = [
+        format!("{:.0}", wpm),
+        format!("{:.0}", raw),
+        format!("{:.1}%", acc),
+        format!("{:.0}%", consistency),
     ];
 
-    for (i, (label, value)) in stats.iter().enumerate() {
+    if app.big_text && app.config.text_scale.value() > 1 {
+        let scale = app.config.text_scale.value();
+        if area.height >= scale {
+            if let Some(render) =
+                bigtext::layout_stats(area, &stats_chunks[..], &values, theme, scale)
+            {
+                if area.height > scale {
+                    for (i, label) in labels.iter().enumerate() {
+                        let label_area = Rect::new(
+                            stats_chunks[i].x,
+                            area.y + scale,
+                            stats_chunks[i].width,
+                            1,
+                        );
+                        let paragraph = Paragraph::new(Line::from(Span::styled(
+                            label.to_string(),
+                            Style::default().fg(theme.sub),
+                        )))
+                        .alignment(Alignment::Center);
+                        f.render_widget(paragraph, label_area);
+                    }
+                }
+
+                bigtext::mark_skip(f.buffer_mut(), render.area);
+                return Some(render);
+            }
+        }
+    }
+
+    for i in 0..labels.len() {
         let lines = vec![
-            Line::from(Span::styled(value.clone(), Style::default().fg(theme.main_color).add_modifier(Modifier::BOLD))),
-            Line::from(Span::styled(label.to_string(), Style::default().fg(theme.sub))),
+            Line::from(Span::styled(
+                values[i].clone(),
+                Style::default()
+                    .fg(theme.main_color)
+                    .add_modifier(Modifier::BOLD),
+            )),
+            Line::from(Span::styled(
+                labels[i],
+                Style::default().fg(theme.sub),
+            )),
         ];
         let p = Paragraph::new(lines).alignment(Alignment::Center);
         f.render_widget(p, stats_chunks[i]);
     }
+
+    None
 }
 
 fn draw_wpm_graph(f: &mut Frame, app: &App, area: Rect) {

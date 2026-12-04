@@ -11,6 +11,7 @@ pub struct PersistentConfig {
     pub word_count: Option<usize>,
     pub punctuation: Option<bool>,
     pub numbers: Option<bool>,
+    pub text_scale: Option<u16>,
 }
 
 fn config_path() -> Option<PathBuf> {
