@@ -170,7 +170,12 @@ pub fn paint<W: Write>(out: &mut W, render: &BigRender, theme: &Theme) -> io::Re
             let is_cursor = render.cursor == Some((x, line.y));
             let (fg, bg) = if is_cursor {
                 cursor_drawn = true;
-                (theme.bg, theme.caret)
+                if c.text == "\u{21b5}" {
+                    // The caret sits on the enter key: keep the symbol visible.
+                    (c.fg, theme.caret)
+                } else {
+                    (theme.bg, theme.caret)
+                }
             } else {
                 (c.fg, c.bg)
             };

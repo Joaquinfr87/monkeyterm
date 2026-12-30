@@ -647,6 +647,9 @@ fn draw_cursor(
         let pos = cl.content.cursor_pos();
         if pos < cl.content.target.len() {
             cl.content.target[pos]
+        } else if test.current_line + 1 < test.code_lines.len() {
+            // The caret sits on the enter key: keep the symbol visible.
+            '\u{21b5}'
         } else {
             ' '
         }
@@ -662,9 +665,15 @@ fn draw_cursor(
         ' '
     };
 
+    // Keep the enter key visible under the caret instead of a blank block.
+    let cursor_fg = if cursor_char == '\u{21b5}' {
+        theme.sub
+    } else {
+        theme.bg
+    };
     let cursor_span = Span::styled(
         cursor_char.to_string(),
-        Style::default().fg(theme.bg).bg(theme.caret),
+        Style::default().fg(cursor_fg).bg(theme.caret),
     );
     let buf = f.buffer_mut();
     if cursor_x < buf.area().width && cursor_y < buf.area().height {
