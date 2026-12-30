@@ -327,7 +327,6 @@ pub fn layout_code(test: &TypingTest, area: Rect, theme: &Theme, scale: u16) -> 
         chars.extend(content);
 
         if line_idx + 1 < test.code_lines.len() {
-            push_char(&mut chars, ' ', 1, theme.sub, theme.bg);
             push_char(&mut chars, '\u{21b5}', 1, theme.sub, theme.bg);
         }
 

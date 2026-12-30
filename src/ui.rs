@@ -559,7 +559,7 @@ fn draw_code_text(f: &mut Frame, app: &App, area: Rect) {
 
         // Show a dimmed enter symbol at end of line (except last)
         if line_idx < test.code_lines.len() - 1 {
-            spans.push(Span::styled(" \u{21b5}", Style::default().fg(theme.sub)));
+            spans.push(Span::styled("\u{21b5}", Style::default().fg(theme.sub)));
         }
 
         lines.push(Line::from(spans));

@@ -1,245 +1,2824 @@
-# Monkey Notes
+# PHP basics
 
-A tiny app for **fast** notes in the terminal.
+Variables start with `$`. Statements end with `;`.
 
-## Features
+```php
+<?php
+$name = "mundo";
+$count = 3;
 
-- Create notes with one keystroke
-- Search by title or tag
-- Export to `markdown`
-- Sync across devices
+function greet(string $name): string {
+    return "hola $name";
+}
 
-## Install
-
-```bash
-cargo install monkey-notes
+echo greet($name);
 ```
 
-Read the [full guide](https://example.com/docs).
+## Arrays
 
-## First note
-
-1. Open the app.
-2. Press `n`.
-3. Type a title.
-4. Press `Ctrl+S`.
-
-## Shortcuts
-
-| Key | Action |
-| --- | --- |
-| `n` | New note |
-| `/` | Search |
-| `d` | Delete |
-| `q` | Quit |
+```php
+$notes = ["uno", "dos"];
+$map = ["id" => 1, "title" => "hola"];
+```
 
 ## Tips
 
-- Keep titles short.
-- Add tags for context.
-- Back up your notes.
+- Use `declare(strict_types=1);` at the top.
+- Prefer `===` over `==`.
+- Type hints catch mistakes early.
 
-> Small tools, fast habits.
-
----
-
-# Changelog
-
-## 0.3.0
-
-- Added dark mode
-- Fixed the `save` command
-- Improved **startup** speed
-- Added export to HTML
-
-## 0.2.1
-
-- Patched a crash on empty files
-- Updated the Spanish translation
-- Improved error messages
-
-## 0.2.0
-
-- Added tags and filters
-- Added search by title
-- Added a command palette
-
-## 0.1.0
-
-- First public release
-- Basic note editing
-- Local storage only
-
-***
-
-## Upgrade notes
-
-1. Back up your notes.
-2. Install the new version.
-3. Run `monkey-notes --migrate`.
-4. Check the logs.
-
-> Read the full changelog online.
+> PHP is predictable when you are strict.
 
 ---
 
-# First steps
+# Composer workflow
 
-1. Open the app.
-2. Press `n` to create a note.
-3. Write a title and press Enter.
-4. Save with `Ctrl+S`.
-
-## Example
-
-```text
-Title: Shopping
-Milk, eggs, bread
-```
-
-> Tip: use short titles.
-
-## Organize
-
-- Use tags for projects.
-- Group notes by topic.
-- Archive old notes.
-
-## Search
-
-Type `/` and enter a word.
-
-Results update as you type.
-
-## Export
-
-Run `monkey-notes export`.
-
-Choose `md`, `html`, or `json`.
-
-## Troubleshooting
-
-- Check the config file.
-- Run `--doctor`.
-- Read the logs.
-
-> Ask for help in the chat.
-
----
-
-# Release checklist
-
-## Before release
-
-- [x] Run the tests
-- [x] Update the version
-- [ ] Write release notes
-- [ ] Tag the commit
-- [ ] Build the binaries
-- [ ] Check the docs
-
-## Verification
+## Common commands
 
 ```bash
-cargo test
-cargo build --release
+composer install
+composer require laravel/framework
+composer update
+composer dump-autoload
 ```
 
-## Docs
+## Files
 
-- [README](https://example.com)
-- [API](https://example.com/api)
-- [Changelog](https://example.com/log)
+- `composer.json`: dependencies and scripts.
+- `composer.lock`: exact versions.
 
-Nested list:
+Commit the lock file.
 
-  - Install
-  - Configure
-  - Upgrade
+## Autoload
 
-## After release
+```json
+"autoload": {
+  "psr-4": {"App\\": "src/"}
+}
+```
 
-- [ ] Announce the release
-- [ ] Watch the logs
-- [ ] Reply to issues
-- [ ] Plan the next sprint
-
-> Ship small, ship often.
+> Pin what you install.
 
 ---
 
-# Team table
+# JavaScript fetch and errors
 
-| Name | Role |
-| --- | --- |
-| Ada | **Lead** |
-| Luis | `Backend` |
-| Mei | Design |
-| Omar | QA |
-
-## Owners
-
-| Area | Owner |
-| --- | --- |
-| API | Luis |
-| UI | Mei |
-| Tests | Omar |
-
-## Notes
-
-Use `|` to separate columns.
-
-Keep rows short and clear.
-
-Align the pipes for readability.
+```js
+async function getNotes() {
+  const res = await fetch("/api/notes");
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  return res.json();
+}
+```
 
 ## Rules
 
-- One owner per area.
-- Update the table weekly.
-- Ask before reassigning.
+- `fetch` only rejects on network errors.
+- Check `res.ok` for 4xx and 5xx.
+- Parse JSON after checking.
+- Always catch at the call site.
 
-> Clear owners move faster.
+```js
+getNotes()
+  .then(console.log)
+  .catch((err) => console.error(err.message));
+```
+
+> A 404 is still a response.
 
 ---
 
-# API reference
+# React performance
 
-## `create_note`
+## Measure first
 
-Creates a new note.
+React DevTools shows what re-renders.
 
-```json
-{"title": "Ideas", "tags": ["work"]}
+## Tools
+
+- `React.memo` for pure components.
+- `useMemo` for expensive values.
+- `useCallback` for stable handlers.
+- Keys in lists: stable ids, not indexes.
+
+```tsx
+const total = useMemo(
+  () => items.reduce((sum, i) => sum + i.price, 0),
+  [items]
+);
 ```
 
-Returns the note `id`.
+## Avoid
 
-## `get_note`
+- State that can be derived.
+- Huge context values.
+- Premature optimization.
 
-Reads a note by `id`.
+> Fix the obvious, measure the rest.
 
-```json
-{"id": "n_42", "title": "Ideas"}
+---
+
+# TypeScript generics
+
+```ts
+function first<T>(items: T[]): T | undefined {
+  return items[0];
+}
+
+const n = first([1, 2, 3]); // number
 ```
 
-## `list_notes`
+## Constraints
 
-Lists notes with filters.
+```ts
+function getId<T extends { id: number }>(item: T): number {
+  return item.id;
+}
+```
 
-| Param | Type |
+## With React
+
+```tsx
+type ListProps<T> = {
+  items: T[];
+  render: (item: T) => ReactNode;
+};
+```
+
+> Generics keep the relation between types.
+
+---
+
+# CSS flexbox
+
+```css
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+```
+
+## Main properties
+
+| Property | Does |
 | --- | --- |
-| `tag` | string |
-| `limit` | number |
+| `display: flex` | Turns on flex |
+| `flex-direction` | Row or column |
+| `justify-content` | Main axis |
+| `align-items` | Cross axis |
+| `flex-wrap` | Allows wrapping |
+| `gap` | Space between items |
 
-## Errors
+## Items
 
-Errors return a JSON object.
-
-```json
-{"error": "not_found"}
+```css
+.grow { flex: 1; }
+.fixed { flex: 0 0 200px; }
 ```
 
-See [errors](https://example.com/errors).
+> Flex is one dimension, grid is two.
 
-> Log every failed request.
+---
+
+# Git basics
+
+```bash
+git init
+git status
+git add file.txt
+git commit -m "add notes"
+git log --oneline
+git diff
+```
+
+## Daily loop
+
+1. Edit.
+2. `git add -p`.
+3. `git commit`.
+4. `git push`.
+
+## Undo
+
+```bash
+git restore file.txt
+git commit --amend
+```
+
+> Commit small, commit often.
+
+---
+
+# Git branches and conflicts
+
+## Branches
+
+```bash
+git switch -c feat/login
+git switch main
+git branch -d feat/login
+```
+
+## Merge vs rebase
+
+- Merge keeps history and adds a commit.
+- Rebase rewrites onto another base.
+
+## A conflict
+
+```text
+<<<<<<< HEAD
+old line
+=======
+new line
+>>>>>>> feat/login
+```
+
+Edit, remove the markers, then:
+
+```bash
+git add file.txt
+git rebase --continue
+```
+
+> Resolve conflicts by understanding both sides.
+
+---
+
+# Linux filesystem hierarchy
+
+| Path | Holds |
+| --- | --- |
+| `/etc` | Config |
+| `/var` | Logs and data |
+| `/home` | Users |
+| `/usr` | Programs |
+| `/tmp` | Temporary |
+| `/opt` | Extra software |
+
+## Handy
+
+```bash
+df -h
+du -sh *
+mount
+```
+
+> Everything is a file, more or less.
+
+---
+
+# Environment variables
+
+```bash
+export API_URL=http://localhost:8080
+echo $API_URL
+env | sort
+unset API_URL
+```
+
+## Per command
+
+```bash
+API_URL=http://x:3000 npm run dev
+```
+
+## In files
+
+```bash
+# ~/.bashrc or ~/.zshrc
+export PATH="$HOME/.cargo/bin:$PATH"
+```
+
+## Tips
+
+- Never commit secrets.
+- Keep `.env.example` updated.
+
+> The environment is configuration you do not own.
+
+---
+
+# Cron jobs
+
+```bash
+crontab -e
+crontab -l
+```
+
+## Syntax
+
+```text
+* * * * * command
+```
+
+Fields: minute, hour, day, month, weekday.
+
+## Examples
+
+```text
+0 3 * * * /usr/local/bin/backup.sh
+*/5 * * * * cd /app && ./check.sh
+```
+
+## Tips
+
+- Use full paths.
+- Redirect output to a log.
+- Prefer systemd timers for real services.
+
+> Cron is simple, and simple means silent failures.
+
+---
+
+# Vim basics
+
+## Modes
+
+- Normal: navigate.
+- Insert: `i`, `a`, `o`.
+- Visual: `v`.
+- Command: `:`.
+
+## Essentials
+
+```text
+dd  delete line
+yy  copy line
+p   paste
+u   undo
+:w  save
+:q  quit
+:wq save and quit
+```
+
+> Stay in normal mode.
+
+---
+
+# Disk and memory tools
+
+```bash
+df -h
+du -sh ~/projects/*
+free -h
+lsblk
+ncdu
+```
+
+## Find big files
+
+```bash
+find . -type f -size +100M
+```
+
+## Processes
+
+```bash
+ps aux --sort=-%mem | head
+```
+
+> Measure before deleting.
+---
+# Users and groups
+
+```bash
+whoami
+id
+groups
+sudo useradd -m ana
+sudo passwd ana
+sudo usermod -aG docker ana
+```
+
+## Files
+
+- `/etc/passwd`: users.
+- `/etc/group`: groups.
+- `/etc/sudoers`: privileges.
+
+## Tips
+
+- `-aG` adds without removing other groups.
+- Log out and back in to apply groups.
+
+> Least privilege for people too.
+
+---
+
+# Testing pyramid
+
+```text
+      e2e tests        few
+   integration tests   some
+     unit tests        many
+```
+
+## Guide
+
+- Unit: fast, pure logic.
+- Integration: database, HTTP.
+- End to end: critical flows only.
+
+## Tips
+
+- Test behavior, not implementation.
+- One reason to fail per test.
+- Keep the suite fast.
+
+> Slow tests stop being run.
+
+---
+
+# CI/CD pipeline
+
+## Stages
+
+1. Lint.
+2. Test.
+3. Build.
+4. Deploy.
+
+```yaml
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test
+```
+
+## Rules
+
+- Same commands locally and in CI.
+- Fail fast.
+- Deploy the artifact you tested.
+
+> Automate the boring path.
+
+---
+
+# Message queues
+
+## Why
+
+- Decouple services.
+- Absorb spikes.
+- Retry failures.
+
+## Tools
+
+- Redis, RabbitMQ, Kafka, SQS.
+
+## Consumer rules
+
+- Acknowledge after processing.
+- Be idempotent.
+- Move poison messages to a dead-letter queue.
+
+> The queue is a buffer, not a database.
+
+---
+
+# CQRS and event sourcing
+
+## CQRS
+
+Separate writes from reads.
+
+- Command side: validate, change state.
+- Query side: optimized views.
+
+## Event sourcing
+
+Store the facts, not the state.
+
+```text
+NoteCreated
+NoteRenamed
+NoteArchived
+```
+
+Rebuild state by replaying events.
+
+## Careful
+
+- Version your events.
+- Snapshot long streams.
+
+> Complex when you need it, not before.
+
+---
+
+# SQL joins
+
+```sql
+-- Inner: only matches
+SELECT n.title, u.name
+FROM notes n
+JOIN users u ON u.id = n.user_id;
+
+-- Left: all notes, maybe no user
+SELECT n.title, u.name
+FROM notes n
+LEFT JOIN users u ON u.id = n.user_id;
+```
+
+## Types
+
+| Join | Returns |
+| --- | --- |
+| `INNER` | Matches only |
+| `LEFT` | All left rows |
+| `RIGHT` | All right rows |
+| `FULL` | All rows |
+
+> Draw the two tables before writing the query.
+
+---
+
+# HTTP caching
+
+## Headers
+
+```text
+Cache-Control: max-age=3600
+ETag: "abc123"
+Last-Modified: Tue, 01 Dec 2026 10:00:00 GMT
+```
+
+## Flow
+
+1. Client caches the response.
+2. It sends `If-None-Match`.
+3. Server answers `304 Not Modified` if unchanged.
+
+## Directives
+
+- `no-store`: never cache.
+- `no-cache`: revalidate always.
+- `private`: only the browser.
+- `public`: shared caches may keep it.
+
+> Cache static things, revalidate the rest.
+
+---
+
+# Sessions and cookies
+
+## Cookie
+
+```text
+Set-Cookie: session=abc; HttpOnly; Secure; SameSite=Lax
+```
+
+## Flags
+
+| Flag | Protects against |
+| --- | --- |
+| `HttpOnly` | JavaScript access |
+| `Secure` | Plain HTTP |
+| `SameSite` | CSRF |
+
+## Session flow
+
+1. Login verifies credentials.
+2. Server stores the session.
+3. Cookie carries the id only.
+
+> The cookie is the ticket, not the data.
+
+---
+
+# Linux network tools
+
+```bash
+ip addr
+ip route
+ping -c 4 example.com
+traceroute example.com
+ss -tulpn
+dig example.com
+```
+
+## What each does
+
+- `ip`: interfaces and routes.
+- `ping`: reachability.
+- `traceroute`: path.
+- `ss`: open ports.
+- `dig`: DNS answers.
+
+> Test layer by layer: link, IP, DNS, port, app.
+
+---
+
+# Rust macros
+
+## Declarative
+
+```rust
+macro_rules! square {
+    ($x:expr) => { $x * $x };
+}
+
+let n = square!(4);
+```
+
+## Derive macros
+
+```rust
+#[derive(Debug, Clone, PartialEq)]
+struct Point { x: i32, y: i32 }
+```
+
+## Tips
+
+- Prefer functions first.
+- Macros are for syntax, not logic.
+- Read `macro_rules!` slowly.
+
+> Macros write code that writes code.
+
+---
+
+# Rust workspaces
+
+## Layout
+
+```text
+repo/
+  Cargo.toml
+  app/
+    Cargo.toml
+  core/
+    Cargo.toml
+```
+
+## Root Cargo.toml
+
+```toml
+[workspace]
+members = ["app", "core"]
+resolver = "2"
+```
+
+## Run one crate
+
+```bash
+cargo run -p app
+cargo test -p core
+```
+
+> Split when the boundary is real.
+
+---
+
+# jq notes
+
+```bash
+curl -s https://api.example.com/notes | jq
+jq '.data[] | .title' notes.json
+jq '.[] | select(.active)' notes.json
+jq 'map({id, title})' notes.json
+```
+
+## Basics
+
+- `.` is the whole value.
+- `.key` reads a field.
+- `.[]` iterates arrays.
+- `|` chains filters.
+
+> jq is sed for JSON.
+
+---
+
+# Regular expressions
+
+```text
+^hola$        exact line
+\d{4}-\d{2}   2026-12
+[a-z]+        letters
+(colou)?r     optional group
+```
+
+## In code
+
+```bash
+rg 'TODO|FIXME' src/
+sed -E 's/[0-9]+/N/g' file.txt
+```
+
+## Tips
+
+- Test with real examples.
+- Prefer simple patterns.
+- Beware greedy matches.
+
+> A regex is a tiny program: read it twice.
+---
+
+# Rust ownership notes
+
+Every value has one owner.
+
+## Rules
+
+- Each value has exactly one owner.
+- Moving transfers ownership.
+- Borrowing lets you use a value without moving it.
+
+## Example
+
+```rust
+let a = String::from("hi");
+let b = a;        // a is moved
+// println!("{}", a); // error
+```
+
+## Tips
+
+- Clone only when needed.
+- Prefer references in function arguments.
+
+> If you fight the borrow checker, rethink the data flow.
+
+---
+
+# Borrowing and lifetimes
+
+## Shared vs mutable
+
+- Many `&T` borrows at once.
+- Only one `&mut T`, and no `&T` at the same time.
+
+## Example
+
+```rust
+fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() > b.len() { a } else { b }
+}
+```
+
+## Rules of thumb
+
+- Short lifetimes are easier.
+- Return owned values when in doubt.
+
+> Lifetimes describe, they do not change behavior.
+
+---
+
+# Error handling in Rust
+
+## Option
+
+`Option<T>` is `Some(value)` or `None`.
+
+## Result
+
+`Result<T, E>` is `Ok(value)` or `Err(error)`.
+
+## The ? operator
+
+```rust
+fn read_name() -> Result<String, std::io::Error> {
+    let name = std::fs::read_to_string("name.txt")?;
+    Ok(name.trim().to_string())
+}
+```
+
+## Tips
+
+- Use `thiserror` in libraries.
+- Use `anyhow` in applications.
+- Never `unwrap()` in production paths.
+
+> Make errors part of the type.
+
+---
+
+# Traits and generics
+
+## Define a trait
+
+```rust
+trait Summary {
+    fn summary(&self) -> String;
+}
+```
+
+## Implement it
+
+```rust
+impl Summary for Article {
+    fn summary(&self) -> String {
+        format!("{}", self.title)
+    }
+}
+```
+
+## Generic function
+
+```rust
+fn print_summary<T: Summary>(item: &T) {
+    println!("{}", item.summary());
+}
+```
+
+> Prefer small traits with one purpose.
+
+---
+
+# Rust modules and crates
+
+## Layout
+
+```text
+src/
+  main.rs
+  lib.rs
+  config.rs
+  store/
+    mod.rs
+    memory.rs
+```
+
+## Visibility
+
+- Items are private by default.
+- Use `pub` to expose them.
+- `pub(crate)` stays inside the crate.
+
+## Imports
+
+```rust
+use crate::store::memory::MemoryStore;
+```
+
+> One module, one job.
+
+---
+
+# Cargo workflow
+
+## Common commands
+
+| Command | Use |
+| --- | --- |
+| `cargo new app` | Create a project |
+| `cargo run` | Run it |
+| `cargo test` | Run tests |
+| `cargo check` | Fast type check |
+| `cargo clippy` | Lints |
+
+## Release build
+
+```bash
+cargo build --release
+```
+
+## Dependencies
+
+```bash
+cargo add serde --features derive
+cargo update
+```
+
+> Run `cargo check` while you edit, `cargo test` before you commit.
+
+---
+
+# Testing in Rust
+
+## Unit tests
+
+```rust
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adds_numbers() {
+        assert_eq!(add(2, 3), 5);
+    }
+}
+```
+
+## Integration tests
+
+Put them in `tests/` and use the public API.
+
+## Helpers
+
+- `assert_eq!` shows both values.
+- `assert!(matches!(x, Ok(_)))` for enums.
+- `#[should_panic]` for failure cases.
+
+> A test that never fails proves nothing.
+
+---
+
+# Rust iterators
+
+## Chain them
+
+```rust
+let names: Vec<String> = users
+    .iter()
+    .filter(|u| u.active)
+    .map(|u| u.name.clone())
+    .collect();
+```
+
+## Common adapters
+
+- `filter`, `map`, `take`, `skip`
+- `find`, `any`, `all`
+- `fold`, `sum`, `count`
+
+## Lazy by default
+
+Iterators do nothing until consumed.
+
+> Prefer iterators over manual index loops.
+
+---
+
+# Rust strings
+
+## Two types
+
+- `&str`: borrowed, fixed.
+- `String`: owned, growable.
+
+## Conversions
+
+```rust
+let a: &str = "hola";
+let b: String = a.to_string();
+let c: &str = &b;
+```
+
+## Careful
+
+- Indexing is not allowed, use `.chars()` or `.bytes()`.
+- Slicing by bytes can panic on UTF-8.
+
+> Text is bytes plus rules.
+
+---
+
+# Rust collections
+
+## Pick one
+
+| Type | Use |
+| --- | --- |
+| `Vec<T>` | Ordered list |
+| `HashMap<K, V>` | Lookup by key |
+| `HashSet<T>` | Unique values |
+| `BTreeMap<K, V>` | Sorted keys |
+| `VecDeque<T>` | Queue |
+
+## Example
+
+```rust
+let mut counts = HashMap::new();
+*counts.entry("rust").or_insert(0) += 1;
+```
+
+> Choose the structure before writing the loop.
+
+---
+
+# Async Rust basics
+
+## Concepts
+
+- `async fn` returns a future.
+- Futures do nothing until awaited.
+- A runtime drives them, usually `tokio`.
+
+## Example
+
+```rust
+#[tokio::main]
+async fn main() -> Result<()> {
+    let body = reqwest::get("https://example.com")
+        .await?
+        .text()
+        .await?;
+    println!("{}", body.len());
+    Ok(())
+}
+```
+
+## Tips
+
+- Never block inside async code.
+- Use `tokio::spawn` for independent work.
+
+> Await only what you need.
+
+---
+
+# JSON with serde
+
+## Derive
+
+```rust
+#[derive(Serialize, Deserialize)]
+struct Note {
+    id: u64,
+    title: String,
+    tags: Vec<String>,
+}
+```
+
+## Parse
+
+```rust
+let note: Note = serde_json::from_str(&text)?;
+let out = serde_json::to_string_pretty(&note)?;
+```
+
+## Tips
+
+- Add `#[serde(rename_all = "camelCase")]` for APIs.
+- Use `Option<T>` for optional fields.
+
+> Keep wire types separate from domain types.
+
+---
+
+# A CLI with clap
+
+```rust
+#[derive(Parser)]
+struct Cli {
+    /// File to read
+    path: PathBuf,
+    #[arg(short, long)]
+    verbose: bool,
+}
+```
+
+## Handle it
+
+```rust
+let cli = Cli::parse();
+if cli.verbose {
+    println!("reading {:?}", cli.path);
+}
+```
+
+## Good behavior
+
+- `--help` should explain everything.
+- Exit code `0` on success, `1` on failure.
+- Errors go to stderr.
+
+> A CLI is an API for humans.
+
+---
+
+# Smart pointers
+
+## Options
+
+- `Box<T>`: heap allocation, one owner.
+- `Rc<T>`: shared ownership, single thread.
+- `Arc<T>`: shared ownership, threads.
+- `RefCell<T>`: runtime borrow checks.
+
+## Example
+
+```rust
+use std::rc::Rc;
+
+let shared = Rc::new(vec![1, 2, 3]);
+let clone = Rc::clone(&shared);
+```
+
+## Tips
+
+- Reach for `Box` first.
+- `Arc<Mutex<T>>` only when sharing mutable state.
+
+> Prefer plain ownership before clever pointers.
+
+---
+
+# Pattern matching
+
+```rust
+match value {
+    0 => println!("zero"),
+    n if n < 0 => println!("negative"),
+    n => println!("positive: {n}"),
+}
+```
+
+## With Option
+
+```rust
+if let Some(name) = user.name {
+    println!("hola {name}");
+}
+```
+
+## With Result
+
+```rust
+let Ok(text) = std::fs::read_to_string(path) else {
+    return;
+};
+```
+
+> Match shapes, not strings.
+
+---
+
+# File I/O
+
+## Read
+
+```rust
+let text = std::fs::read_to_string("notes.md")?;
+```
+
+## Write
+
+```rust
+std::fs::write("out.txt", "hello")?;
+```
+
+## Line by line
+
+```rust
+use std::io::BufRead;
+
+for line in std::io::BufReader::new(file).lines() {
+    println!("{}", line?);
+}
+```
+
+## Paths
+
+Use `PathBuf` and `path.join("name")` instead of string concatenation.
+
+> Handle the missing file case first.
+
+---
+
+# Threads and channels
+
+```rust
+use std::sync::mpsc;
+use std::thread;
+
+let (tx, rx) = mpsc::channel();
+
+thread::spawn(move || {
+    tx.send(42).unwrap();
+});
+
+println!("{}", rx.recv().unwrap());
+```
+
+## Shared state
+
+```rust
+let counter = Arc::new(Mutex::new(0));
+```
+
+## Tips
+
+- Move owned data into the thread.
+- Lock for as little time as possible.
+
+> Channels beat shared memory when you can.
+
+---
+
+# Rust project layout
+
+## Typical crate
+
+```text
+app/
+  Cargo.toml
+  src/
+    main.rs
+    lib.rs
+    config.rs
+    domain.rs
+    store.rs
+  tests/
+```
+
+## Rules
+
+- `main.rs` stays thin.
+- Business rules live in `lib.rs` and modules.
+- Tests next to the code they cover.
+
+## Cargo.toml
+
+```toml
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+```
+
+> Structure is communication.
+
+---
+
+# JavaScript modules
+
+## Export
+
+```js
+export const add = (a, b) => a + b;
+export default function greet(name) {
+  return `hola ${name}`;
+}
+```
+
+## Import
+
+```js
+import greet, { add } from "./utils.js";
+```
+
+## Rules
+
+- One default export per file at most.
+- Prefer named exports for tools and tests.
+- Keep modules small and focused.
+
+> A module is a boundary, not a folder.
+
+---
+
+# Promises and async/await
+
+## Promise
+
+```js
+fetch("/api/notes")
+  .then((res) => res.json())
+  .then((data) => console.log(data))
+  .catch((err) => console.error(err));
+```
+
+## async/await
+
+```js
+async function load() {
+  try {
+    const res = await fetch("/api/notes");
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    console.error(err);
+  }
+}
+```
+
+## Tips
+
+- Always handle rejection.
+- Run independent calls with `Promise.all`.
+
+> Await in order only when there is a dependency.
+
+---
+
+# Array methods
+
+```js
+const users = [
+  { name: "Ada", active: true },
+  { name: "Luis", active: false },
+];
+
+const active = users
+  .filter((u) => u.active)
+  .map((u) => u.name);
+```
+
+## Common ones
+
+| Method | Returns |
+| --- | --- |
+| `map` | New array |
+| `filter` | New array |
+| `reduce` | One value |
+| `find` | First match |
+| `some` / `every` | Boolean |
+
+## Careful
+
+`sort` and `reverse` mutate the original.
+
+> Chain with intention, not by habit.
+
+---
+
+# TypeScript basics
+
+```ts
+type User = {
+  id: number;
+  name: string;
+  active?: boolean;
+};
+
+function greet(user: User): string {
+  return `hola ${user.name}`;
+}
+```
+
+## Tips
+
+- Let types flow from values.
+- Avoid `any`, prefer `unknown` and narrow.
+- Optional fields use `?`.
+
+```ts
+const raw: unknown = JSON.parse(text);
+if (typeof raw === "object" && raw !== null) {
+  // safe to inspect
+}
+```
+
+> Types are documentation that runs.
+
+---
+
+# Types vs interfaces
+
+## Interface
+
+```ts
+interface Note {
+  id: number;
+  title: string;
+}
+
+interface Note {
+  tags: string[]; // merges
+}
+```
+
+## Type
+
+```ts
+type ID = string | number;
+type NoteWithTags = Note & { tags: string[] };
+```
+
+## When to use
+
+- `interface` for object shapes that may extend.
+- `type` for unions, tuples, and aliases.
+
+> Pick one style per codebase.
+
+---
+
+# React components
+
+```tsx
+type Props = {
+  title: string;
+  onOpen?: () => void;
+};
+
+export function Card({ title, onOpen }: Props) {
+  return (
+    <article className="card">
+      <h2>{title}</h2>
+      <button onClick={onOpen}>Abrir</button>
+    </article>
+  );
+}
+```
+
+## Rules
+
+- Components are functions.
+- Props are read-only.
+- Return one root element.
+
+> Small components compose better.
+
+---
+
+# React hooks
+
+## useState
+
+```tsx
+const [count, setCount] = useState(0);
+```
+
+## useEffect
+
+```tsx
+useEffect(() => {
+  document.title = `Count ${count}`;
+  return () => {
+    document.title = "App";
+  };
+}, [count]);
+```
+
+## Rules
+
+- Call hooks at the top level only.
+- List every dependency.
+- Effects are for the outside world.
+
+> State first, effects last.
+
+---
+
+# React state patterns
+
+## Lift state up
+
+Keep shared state in the closest common parent.
+
+## Reducer
+
+```tsx
+const [state, dispatch] = useReducer(reducer, initial);
+dispatch({ type: "add", item });
+```
+
+## Derived values
+
+```tsx
+const total = items.reduce((sum, i) => sum + i.price, 0);
+```
+
+Do not store what you can compute.
+
+> Less state, fewer bugs.
+
+---
+
+# React forms
+
+## Controlled input
+
+```tsx
+const [email, setEmail] = useState("");
+
+<input value={email} onChange={(e) => setEmail(e.target.value)} />
+```
+
+## Submit
+
+```tsx
+function onSubmit(e: FormEvent) {
+  e.preventDefault();
+  save({ email });
+}
+```
+
+## Validation
+
+- Check on submit first.
+- Show errors next to the field.
+- Disable the button while saving.
+
+> The form is a state machine.
+
+---
+
+# React context
+
+```tsx
+const ThemeContext = createContext<"light" | "dark">("light");
+
+function App() {
+  return (
+    <ThemeContext.Provider value="dark">
+      <Toolbar />
+    </ThemeContext.Provider>
+  );
+}
+
+function Toolbar() {
+  const theme = useContext(ThemeContext);
+  return <div className={theme}>...</div>;
+}
+```
+
+## Tips
+
+- Use it for low-frequency values.
+- Split contexts by concern.
+- Keep providers near the top.
+
+> Context is dependency injection for the tree.
+
+---
+
+# React router
+
+```tsx
+<BrowserRouter>
+  <Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/notes/:id" element={<Note />} />
+    <Route path="*" element={<NotFound />} />
+  </Routes>
+</BrowserRouter>
+```
+
+## Reading params
+
+```tsx
+const { id } = useParams();
+```
+
+## Navigation
+
+```tsx
+const navigate = useNavigate();
+navigate("/notes");
+```
+
+## Tips
+
+- Always add a `*` route.
+- Keep route components thin.
+
+> URLs are part of the interface.
+
+---
+
+# npm scripts
+
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "lint": "eslint src"
+  }
+}
+```
+
+## Run
+
+```bash
+npm run dev
+npm test
+```
+
+## Tips
+
+- Keep script names standard.
+- Chain checks in `build`.
+- Pin versions with a lockfile.
+
+> If it is repeated, make it a script.
+
+---
+
+# Vite setup
+
+```bash
+npm create vite@latest app -- --template react-ts
+cd app
+npm install
+npm run dev
+```
+
+## Structure
+
+```text
+src/
+  main.tsx
+  App.tsx
+  components/
+```
+
+## Env vars
+
+```bash
+VITE_API_URL=http://localhost:8080
+```
+
+```ts
+const url = import.meta.env.VITE_API_URL;
+```
+
+> Fast feedback, small config.
+
+---
+
+# Laravel routes and controllers
+
+```php
+// routes/web.php
+Route::get('/notes', [NoteController::class, 'index']);
+Route::post('/notes', [NoteController::class, 'store']);
+```
+
+```php
+class NoteController extends Controller
+{
+    public function index(): View
+    {
+        return view('notes.index', [
+            'notes' => Note::latest()->get(),
+        ]);
+    }
+}
+```
+
+## Tips
+
+- Group routes with middleware.
+- Use resource routes for CRUD.
+- Keep controllers thin, move logic to services.
+
+> Route names are part of your app's vocabulary.
+
+---
+
+# Laravel Eloquent
+
+```php
+$notes = Note::where('active', true)
+    ->orderBy('created_at', 'desc')
+    ->take(10)
+    ->get();
+
+$note = Note::findOrFail($id);
+
+$note->update(['title' => 'Nuevo']);
+```
+
+## Relationships
+
+```php
+class User extends Model {
+    public function notes() {
+        return $this->hasMany(Note::class);
+    }
+}
+```
+
+## Careful
+
+- `get()` runs the query, `->` does not.
+- Use `with()` to avoid N+1 queries.
+
+> The ORM is a tool, not a database.
+
+---
+
+# Laravel migrations
+
+```php
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::create('notes', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->text('body')->nullable();
+            $table->timestamps();
+        });
+    }
+};
+```
+
+## Commands
+
+```bash
+php artisan make:migration create_notes_table
+php artisan migrate
+php artisan migrate:rollback
+```
+
+## Tips
+
+- Never edit a migration already shipped.
+- Add indexes for columns you filter.
+
+> The database remembers what you forget.
+
+---
+
+# Blade templates
+
+```blade
+@extends('layouts.app')
+
+@section('content')
+  <h1>{{ $title }}</h1>
+
+  @foreach ($notes as $note)
+    <p>{{ $note->title }}</p>
+  @endforeach
+
+  @if ($notes->isEmpty())
+    <p>Sin notas.</p>
+  @endif
+@endsection
+```
+
+## Rules
+
+- `{{ }}` escapes, `{!! !!}` does not.
+- Keep logic in controllers, not views.
+- Use components for repeated markup.
+
+> Views show, they do not decide.
+
+---
+
+# Artisan commands
+
+## Everyday
+
+```bash
+php artisan serve
+php artisan route:list
+php artisan migrate
+php artisan make:model Note -m
+php artisan tinker
+```
+
+## Cache
+
+```bash
+php artisan config:clear
+php artisan cache:clear
+php artisan optimize
+```
+
+## Tests
+
+```bash
+php artisan test
+```
+
+> When something is strange, list routes first.
+
+---
+
+# Bash basics
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+name="mundo"
+echo "hola $name"
+
+for file in *.txt; do
+  echo "leyendo $file"
+done
+```
+
+## Rules
+
+- Quote variables: `"$name"`.
+- `set -euo pipefail` catches common errors.
+- Prefer `$(cmd)` over backticks.
+
+> Small scripts should fail fast and loud.
+
+---
+
+# grep and ripgrep
+
+## grep
+
+```bash
+grep -rn "TODO" src/
+grep -i "error" app.log
+grep -v "debug" app.log
+```
+
+## ripgrep
+
+```bash
+rg "fn main" --type rust
+rg -l "fetch(" src/
+rg -i "timeout" .
+```
+
+## Flags worth knowing
+
+| Flag | Meaning |
+| --- | --- |
+| `-i` | Ignore case |
+| `-n` | Line numbers |
+| `-r` | Recursive |
+| `-l` | Files only |
+| `-v` | Invert match |
+
+> Search first, edit second.
+
+---
+
+# find and xargs
+
+```bash
+find . -name "*.log" -size +10M
+find src -type f -newer Cargo.toml
+find . -name "*.tmp" -delete
+```
+
+## With xargs
+
+```bash
+find . -name "*.rs" -print0 | xargs -0 wc -l
+```
+
+## Tips
+
+- Use `-print0` with `-0` for spaces.
+- Test with `-ls` before deleting.
+
+> find describes, xargs acts.
+
+---
+
+# awk notes
+
+```bash
+awk '{ print $1 }' access.log
+awk -F, '$3 > 100 { print $1 }' sales.csv
+awk '{ sum += $2 } END { print sum }' data.txt
+```
+
+## Patterns
+
+- `$0` is the whole line.
+- `$1`, `$2` are fields.
+- `BEGIN` runs before, `END` after.
+
+> awk is a tiny programming language for tables.
+
+---
+
+# sed notes
+
+```bash
+sed 's/foo/bar/' file.txt
+sed -i 's/old/new/g' file.txt
+sed -n '10,20p' file.txt
+```
+
+## Tips
+
+- `-i` edits in place, back up first.
+- `g` replaces every match.
+- Use `-E` for extended regex.
+
+```bash
+sed -E 's/([0-9]{4})-([0-9]{2})/\2\/\1/' dates.txt
+```
+
+> Prefer sed for one-line transforms.
+
+---
+
+# Pipes and redirection
+
+```bash
+ps aux | grep node
+cat app.log | sort | uniq -c | sort -rn | head
+command > out.txt
+command 2> err.txt
+command > all.txt 2>&1
+```
+
+## Operators
+
+| Symbol | Meaning |
+| --- | --- |
+| `|` | Pipe stdout |
+| `>` | Overwrite file |
+| `>>` | Append |
+| `2>` | stderr |
+| `<` | stdin |
+
+> Build small commands, connect them.
+
+---
+
+# File permissions
+
+```bash
+ls -l
+chmod 644 note.md
+chmod +x script.sh
+chown user:group file
+```
+
+## Numbers
+
+- `4` read, `2` write, `1` execute.
+- `755` = owner all, others read+exec.
+- `644` = owner write, others read.
+
+## Special
+
+- Directories need `x` to enter.
+- `umask` sets defaults for new files.
+
+> If it runs, it has `x`.
+
+---
+
+# Processes and signals
+
+```bash
+ps aux
+top
+kill 1234
+kill -9 1234
+pkill -f "vite"
+```
+
+## Signals
+
+| Signal | Meaning |
+| --- | --- |
+| `SIGTERM` | Ask to stop |
+| `SIGKILL` | Force stop |
+| `SIGINT` | Ctrl+C |
+| `SIGHUP` | Reload |
+
+## Background
+
+```bash
+npm run dev &
+jobs
+fg %1
+```
+
+> Try `SIGTERM` before `-9`.
+
+---
+
+# systemd services
+
+```ini
+[Unit]
+Description=My app
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/app
+Restart=always
+User=app
+
+[Install]
+WantedBy=multi-user.target
+```
+
+## Manage
+
+```bash
+sudo systemctl start myapp
+sudo systemctl status myapp
+sudo systemctl enable myapp
+journalctl -u myapp -f
+```
+
+> systemd starts it, journald tells you why it stopped.
+
+---
+
+# SSH and keys
+
+```bash
+ssh-keygen -t ed25519 -C "me@example.com"
+ssh-copy-id user@server
+ssh user@server
+```
+
+## Config
+
+```text
+Host prod
+  HostName 10.0.0.5
+  User deploy
+  IdentityFile ~/.ssh/id_ed25519
+```
+
+Then just `ssh prod`.
+
+## Tunnels
+
+```bash
+ssh -L 5432:localhost:5432 prod
+```
+
+> Keys beat passwords.
+
+---
+
+# Package managers
+
+## Debian/Ubuntu
+
+```bash
+sudo apt update
+sudo apt install ripgrep
+apt search tmux
+```
+
+## Fedora
+
+```bash
+sudo dnf install ripgrep
+```
+
+## Arch
+
+```bash
+sudo pacman -S ripgrep
+```
+
+## Others
+
+- `brew` on macOS.
+- `snap` and `flatpak` for apps.
+- Language tools: `cargo`, `npm`, `composer`.
+
+> Know your distro before copying commands.
+
+---
+
+# tmux workflow
+
+```bash
+tmux new -s dev
+tmux ls
+tmux attach -t dev
+```
+
+## Keys
+
+| Keys | Action |
+| --- | --- |
+| `Ctrl+b c` | New window |
+| `Ctrl+b %` | Split vertical |
+| `Ctrl+b "` | Split horizontal |
+| `Ctrl+b arrows` | Move |
+| `Ctrl+b d` | Detach |
+
+## Tip
+
+Keep one session per project.
+
+> Long builds survive disconnects.
+
+---
+
+# Hashing basics
+
+A hash turns any input into a fixed-size fingerprint.
+
+```bash
+sha256sum file.iso
+echo -n "hola" | sha256sum
+```
+
+## Properties
+
+- Same input, same output.
+- Tiny change, totally different output.
+- One way: you cannot reverse it.
+
+## Use it for
+
+- Checking file integrity.
+- Content addresses and cache keys.
+- Storing passwords? No, use bcrypt or argon2.
+
+> A hash is a fingerprint, not encryption.
+
+---
+
+# Password storage with bcrypt
+
+Never store plain passwords.
+
+## Bad
+
+```text
+password = "secret123"
+```
+
+## Good (PHP)
+
+```php
+$hash = password_hash($password, PASSWORD_BCRYPT);
+$ok = password_verify($input, $hash);
+```
+
+## Why bcrypt
+
+- Slow on purpose.
+- Salted automatically.
+- Resists brute force better than SHA.
+
+## Rules
+
+- Use `argon2id` when available.
+- Never write your own crypto.
+- Rehash on login when parameters change.
+
+> Slow hashing is a feature.
+
+---
+
+# AES symmetric encryption
+
+One key encrypts and decrypts.
+
+## Concepts
+
+- Block cipher with 128-bit blocks.
+- Key sizes: 128, 192, 256 bits.
+- Never reuse a nonce or IV.
+
+## Example with openssl
+
+```bash
+openssl enc -aes-256-gcm -salt -in note.txt -out note.enc
+openssl enc -d -aes-256-gcm -in note.enc -out note.txt
+```
+
+## Rules
+
+- Prefer authenticated modes: GCM.
+- Generate random IVs.
+- Manage keys outside the code.
+
+> Symmetric is fast, key sharing is the hard part.
+
+---
+
+# RSA and key pairs
+
+## Idea
+
+- Public key encrypts or verifies.
+- Private key decrypts or signs.
+
+```bash
+openssl genrsa -out key.pem 2048
+openssl rsa -in key.pem -pubout -out pub.pem
+```
+
+## Use it for
+
+- Signatures.
+- TLS handshakes.
+- Encrypting small secrets.
+
+## Advice
+
+- 2048 bits minimum, 4096 for long-lived keys.
+- Prefer Ed25519 for new systems.
+- Never log private keys.
+
+> The public key is public. The private key is you.
+
+---
+
+# JWT tokens
+
+A signed JSON token, not encrypted by default.
+
+## Shape
+
+```text
+header.payload.signature
+```
+
+```json
+{"sub": "42", "role": "admin", "exp": 1700000000}
+```
+
+## Verify in Laravel
+
+```php
+$payload = JWT::decode($token, new Key($secret, 'HS256'));
+```
+
+## Rules
+
+- Always verify the signature.
+- Check `exp`, `iss`, and `aud`.
+- Store in httpOnly cookies when possible.
+- Never put secrets in the payload.
+
+> Anyone can read a JWT. Only the server can trust it.
+
+---
+
+# OWASP top 10
+
+Common web risks, in plain words:
+
+1. Broken access control.
+2. Injection, such as SQL.
+3. Insecure design.
+4. Misconfiguration.
+5. Outdated dependencies.
+6. Broken auth and sessions.
+7. Data integrity failures.
+8. Missing logging.
+9. Vulnerable components.
+10. SSRF.
+
+## Habits
+
+- Validate input on the server.
+- Escape output.
+- Update dependencies.
+- Log security events.
+
+> Assume the input is hostile.
+
+---
+
+# SQL injection
+
+## Vulnerable (PHP)
+
+```php
+$sql = "SELECT * FROM users WHERE id = $id";
+```
+
+## Safe
+
+```php
+$stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
+$stmt->execute([$id]);
+```
+
+## Safe (Laravel)
+
+```php
+User::where('id', $id)->first();
+```
+
+## Rules
+
+- Always use parameters.
+- Never concatenate input into SQL.
+- Give the app user minimal permissions.
+
+> Input is data, never code.
+
+---
+
+# XSS and escaping
+
+## What it is
+
+Untrusted input runs as JavaScript in the browser.
+
+## Bad
+
+```html
+<p>Hola <?= $name ?></p>
+```
+
+## Good
+
+```html
+<p>Hola {{ $name }}</p>
+```
+
+## Rules
+
+- Escape on output, validate on input.
+- Use framework templates: Blade, React JSX.
+- Be careful with `dangerouslySetInnerHTML` and `{!! !!}`.
+- Add a Content-Security-Policy header.
+
+> The browser trusts whatever you render.
+
+---
+
+# Secrets management
+
+## Never
+
+- Commit keys or `.env` files.
+- Log tokens.
+- Hardcode passwords.
+
+## Do
+
+```bash
+# .env.example only
+DATABASE_URL=postgres://user:pass@host/db
+```
+
+- Add `.env` to `.gitignore`.
+- Use environment variables or a vault.
+- Rotate leaked keys immediately.
+
+## Check history
+
+```bash
+git log -p -- .env
+gitleaks detect
+```
+
+> A secret in git is a secret forever.
+
+---
+
+# Firewall basics
+
+## ufw on Ubuntu
+
+```bash
+sudo ufw default deny incoming
+sudo ufw allow ssh
+sudo ufw allow 443/tcp
+sudo ufw enable
+sudo ufw status verbose
+```
+
+## Concepts
+
+- Default deny, allow explicit ports.
+- Inbound vs outbound rules.
+- NAT hides internal addresses.
+
+## Tips
+
+- Keep SSH open before enabling.
+- Test from another machine.
+- Log blocked traffic.
+
+> Close everything, then open what you need.
+
+---
+
+# TCP/IP basics
+
+## Layers
+
+| Layer | Examples |
+| --- | --- |
+| Application | HTTP, DNS |
+| Transport | TCP, UDP |
+| Internet | IP |
+| Link | Ethernet, Wi-Fi |
+
+## TCP vs UDP
+
+- TCP: ordered, reliable, slower.
+- UDP: fast, no guarantees.
+
+## Addresses
+
+- IP identifies a host.
+- Port identifies a service.
+
+> Reliable costs a round trip.
+
+---
+
+# DNS notes
+
+## Records
+
+| Type | Meaning |
+| --- | --- |
+| `A` | IPv4 address |
+| `AAAA` | IPv6 address |
+| `CNAME` | Alias |
+| `MX` | Mail |
+| `TXT` | Text |
+
+## Commands
+
+```bash
+dig example.com
+dig +short example.com
+nslookup example.com
+```
+
+## Tips
+
+- TTL controls caching.
+- `localhost` is usually `127.0.0.1`.
+
+> Names before numbers.
+
+---
+
+# HTTP essentials
+
+## Methods
+
+- `GET` reads.
+- `POST` creates.
+- `PUT` / `PATCH` updates.
+- `DELETE` removes.
+
+## Status codes
+
+| Code | Meaning |
+| --- | --- |
+| `200` | OK |
+| `201` | Created |
+| `301` | Moved |
+| `400` | Bad request |
+| `401` | Unauthorized |
+| `404` | Not found |
+| `500` | Server error |
+
+## Headers
+
+```text
+Content-Type: application/json
+Authorization: Bearer token
+```
+
+> The status code is part of the contract.
+
+---
+
+# Ports and sockets
+
+## Common ports
+
+| Port | Service |
+| --- | --- |
+| `22` | SSH |
+| `80` | HTTP |
+| `443` | HTTPS |
+| `5432` | PostgreSQL |
+| `3306` | MySQL |
+| `6379` | Redis |
+
+## Inspect
+
+```bash
+ss -tulpn
+lsof -i :3000
+```
+
+## Tip
+
+A socket is an address plus a port.
+
+> If it refuses, check the listener first.
+
+---
+
+# curl cookbook
+
+```bash
+curl https://example.com
+curl -I https://example.com
+curl -s https://api.example.com/notes | jq
+curl -X POST -H "Content-Type: application/json" \
+  -d '{"title":"hola"}' https://api.example.com/notes
+```
+
+## Useful flags
+
+| Flag | Effect |
+| --- | --- |
+| `-i` | Headers + body |
+| `-I` | Headers only |
+| `-o file` | Save to file |
+| `-L` | Follow redirects |
+| `-v` | Verbose |
+
+> curl is the debugger of the web.
+
+---
+
+# Subnetting and CIDR
+
+## Idea
+
+An address has a network part and a host part.
+
+```text
+192.168.1.10/24
+```
+
+- `/24` means 24 bits for the network.
+- 256 addresses, from `.0` to `.255`.
+- Usable hosts: `.1` to `.254`.
+
+## Quick table
+
+| CIDR | Addresses |
+| --- | --- |
+| `/32` | 1 |
+| `/30` | 4 |
+| `/24` | 256 |
+| `/16` | 65536 |
+
+## Tools
+
+```bash
+ip addr
+ip route
+```
+
+> The mask decides who is local.
+
+---
+
+# Layered architecture
+
+## Typical layers
+
+1. Presentation: HTTP, CLI.
+2. Application: use cases.
+3. Domain: rules and entities.
+4. Infrastructure: database, mail.
+
+## Rule
+
+Dependencies point inward.
+
+```text
+http -> use case -> domain <- repository
+```
+
+## Benefits
+
+- Test the domain without a server.
+- Swap the database.
+- Understand by reading one layer.
+
+> Layers are about direction, not folders.
+
+---
+
+# Hexagonal architecture
+
+## Idea
+
+The core talks through ports. Adapters connect the outside.
+
+```text
+        +-------------------+
+        |      domain       |
+        +-------------------+
+         ^                 ^
+     port in           port out
+         ^                 ^
+   controller          database
+```
+
+## Example
+
+- Port: `trait NoteRepository`.
+- Adapter: `PostgresNoteRepository`.
+- Adapter: `InMemoryNoteRepository` for tests.
+
+> Depend on behavior, not on the database.
+
+---
+
+# Monolith vs microservices
+
+## Monolith
+
+- One deploy.
+- Simple transactions.
+- Easy to start.
+
+## Microservices
+
+- Independent deploys.
+- Harder operations.
+- Network failures everywhere.
+
+## Advice
+
+Start with a modular monolith.
+
+Split only when a real pressure appears: traffic, teams, releases.
+
+> Distributed is a cost, not a default.
+
+---
+
+# Event-driven architecture
+
+## Concepts
+
+- Producer emits an event.
+- Broker stores it.
+- Consumers react.
+
+```text
+order.created -> [queue] -> email, stock, billing
+```
+
+## Benefits
+
+- Loose coupling.
+- Async work.
+- Easy fan-out.
+
+## Costs
+
+- Ordering is hard.
+- Duplicates happen.
+- Debugging is harder.
+
+> Make consumers idempotent.
+
+---
+
+# Caching strategies
+
+## Options
+
+- Cache aside: app checks cache, then DB.
+- Write through: write cache and DB.
+- TTL: expire after time.
+
+```text
+if cache has key: return it
+value = db.read()
+cache.set(key, value, ttl)
+return value
+```
+
+## Pitfalls
+
+- Stale data.
+- Cache stampede.
+- Key mismatch.
+
+> Cache what is expensive and tolerant of being old.
+
+---
+
+# Observability
+
+## Three pillars
+
+- Logs: what happened.
+- Metrics: how much.
+- Traces: where it went.
+
+## Good logs
+
+```text
+level=error request_id=abc user=42 msg="payment failed" code=402
+```
+
+Structured, with context.
+
+## Metrics
+
+- Latency, errors, traffic, saturation.
+
+## Tips
+
+- One request id across services.
+- Alert on symptoms, not causes.
+
+> You cannot fix what you cannot see.
+
+---
+
+# SQL basics
+
+```sql
+SELECT id, title
+FROM notes
+WHERE active = true
+ORDER BY created_at DESC
+LIMIT 10;
+
+UPDATE notes SET title = 'nuevo' WHERE id = 42;
+
+DELETE FROM notes WHERE archived_at IS NOT NULL;
+```
+
+## Joins
+
+```sql
+SELECT n.title, u.name
+FROM notes n
+JOIN users u ON u.id = n.user_id;
+```
+
+> Learn joins and indexes, they pay forever.
+
+---
+
+# Database indexes
+
+## Why
+
+An index turns a scan into a lookup.
+
+```sql
+CREATE INDEX idx_notes_created
+ON notes (created_at DESC);
+```
+
+## Rules
+
+- Index columns used in `WHERE`, `JOIN`, `ORDER BY`.
+- More indexes slow writes.
+- Check with `EXPLAIN`.
+
+```sql
+EXPLAIN ANALYZE SELECT * FROM notes WHERE user_id = 1;
+```
+
+> Measure the query before adding the index.
+
+---
+
+# REST API design
+
+## Resources
+
+```text
+GET    /notes
+POST   /notes
+GET    /notes/42
+PATCH  /notes/42
+DELETE /notes/42
+```
+
+## Rules
+
+- Nouns in paths, verbs in methods.
+- Plural names.
+- Status codes carry meaning.
+- Paginate collections.
+
+```json
+{"data": [], "next": "/notes?page=2"}
+```
+
+> An API is a promise to keep.
+
+---
+
+# Docker fundamentals
+
+## Images and containers
+
+- Image: the recipe.
+- Container: a running instance.
+
+```bash
+docker build -t app .
+docker run --rm -p 8080:8080 app
+docker ps
+docker logs app
+```
+
+## Dockerfile
+
+```dockerfile
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+CMD ["npm", "start"]
+```
+
+> Reproduce the environment, not the bug.
